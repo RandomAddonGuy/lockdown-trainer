@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Practice the Lockdown Network mechanic of Echo of Archaedas (The Worldcore): untangle the beams before they tick you down." />
+    <meta name="theme-color" content="#05040b" />
+    <title>Lockdown Network trainer · Echo of Archaedas</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 8 L27 24 M5 24 L27 8' stroke='%23ff5a7a' stroke-width='3'/%3E%3Cpath d='M5 8 L5 24 M27 8 L27 24' stroke='%23a8ecff' stroke-width='3'/%3E%3Ccircle cx='5' cy='8' r='4' fill='%23a45cff'/%3E%3Ccircle cx='27' cy='24' r='4' fill='%23a45cff'/%3E%3Ccircle cx='5' cy='24' r='4' fill='%23a45cff'/%3E%3Ccircle cx='27' cy='8' r='4' fill='%23a45cff'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="stage" aria-label="Arena"></div>
+
+    <div id="hud">
+      <header id="topbar">
+        <span class="brand">Lockdown trainer</span>
+        <span class="sub">Echo of Archaedas · Lockdown Network</span>
+        <span class="spacer"></span>
+        <a class="navlink" href="./puzzle.html" title="The original untangle puzzle">Puzzle</a>
+        <button type="button" id="pause" title="Pause (P)">Pause</button>
+        <button type="button" id="gear" aria-expanded="false" aria-controls="settings">Settings</button>
+        <button type="button" id="help" class="round" aria-label="How it works">?</button>
+      </header>
+
+      <div id="bossframe">
+        <div class="portrait" data-icon="boss"></div>
+        <div class="plate">
+          <div class="name"><span>Echo of Archaedas</span></div>
+          <div id="castbar" hidden>
+            <div class="icon" data-icon="lockdown"></div>
+            <div class="bar"><div class="fill"></div><span class="spell">Lockdown</span><span class="time"></span></div>
+          </div>
+        </div>
+      </div>
+      <div id="timers"></div>
+      <div id="banner" role="status" aria-live="polite"></div>
+      <div id="debuffs"></div>
+      <div id="netinfo"></div>
+      <div id="results"></div>
+      <div id="abilities" hidden>
+        <button type="button" class="ability" data-ability="sprint"><span class="icon" data-icon="sprint"></span><span class="sweep"></span><span class="cd"></span><kbd></kbd></button>
+        <button type="button" class="ability" data-ability="blink"><span class="icon" data-icon="blink"></span><span class="sweep"></span><span class="cd"></span><kbd></kbd></button>
+      </div>
+      <div id="controls-hint"></div>
+    </div>
+
+    <aside id="settings" hidden>
+      <h2>Settings</h2>
+      <p class="start-note">Set it up the way you want to practise, then press Start. You can change all of this later under Settings.</p>
+      <label>Raid size <output id="raidSizeOut"></output>
+        <input id="raidSize" type="range" min="10" max="30" step="1" />
+        <small>Half the raid gets linked (Mythic is always 20).</small>
+      </label>
+      <label>Beam pattern
+        <select id="model">
+          <option value="web">Random web (2–5 beams each)</option>
+          <option value="wheel">Wheel (hub + loop)</option>
+          <option value="ring">Ring (one loop)</option>
+        </select>
+        <small>Logs don't record who is linked to whom. Pick what you see in your raid.</small>
+      </label>
+      <label id="densityRow">Web density
+        <select id="density">
+          <option value="sparse">Sparse</option>
+          <option value="normal">Normal</option>
+          <option value="dense">Dense</option>
+        </select>
+      </label>
+      <label>Who gets marked
+        <select id="who">
+          <option value="alternate">Alternating halves (like the fight)</option>
+          <option value="me">Always me</option>
+          <option value="not-me">Never me (watch the raid)</option>
+          <option value="random">Random half</option>
+        </select>
+      </label>
+      <label>Time between networks <output id="intervalOut"></output>
+        <input id="interval" type="range" min="3" max="30" step="1" />
+      </label>
+      <label class="check"><input id="realTiming" type="checkbox" /> Real timing: a Lockdown every 63 s, as in the fight</label>
+      <label>Your raid
+        <select id="raidSkill">
+          <option value="flawless">Flawless</option>
+          <option value="good">Good</option>
+          <option value="average">Average</option>
+          <option value="bad">Bad</option>
+          <option value="terrible">Terrible</option>
+          <option value="mixed">Mixed: a different raid every network</option>
+        </select>
+        <small id="raidSkillAbout"></small>
+      </label>
+      <label>Controls
+        <select id="controls">
+          <option value="wow">WoW: A/D turn, right-drag steers</option>
+          <option value="simple">Simple: move relative to the camera</option>
+        </select>
+        <small>For keyboard and mouse. On touch screens your left thumb moves you and your right thumb turns the camera.</small>
+      </label>
+      <div class="row left"><button type="button" id="keys-open">Key bindings…</button></div>
+      <label class="check"><input id="knockback" type="checkbox" /> Mark explosions knock players back (8 yd)</label>
+      <label class="check"><input id="whirlwind" type="checkbox" /> Whirlwind dwarfs, from the 2nd Lockdown: they spin along a line, then stand in a ring. Touch one and you're knocked back and stunned</label>
+      <label class="check"><input id="hint" type="checkbox" /> Show my spot while linked</label>
+      <h3>My movement abilities</h3>
+      <label class="check"><input id="sprint" type="checkbox" /> Sprint: +70% speed for 6 s, every 30 s</label>
+      <label class="check"><input id="blink" type="checkbox" /> Blink: jump 20 yd the way you face, every 15 s</label>
+      <div class="row"><button type="button" id="restart">Restart</button><button type="button" id="start" class="primary">Start</button></div>
+    </aside>
+
+    <dialog id="help-dialog">
+      <h2>Lockdown Network</h2>
+      <p>What the trainer does, based on PTR combat logs of Echo of Archaedas (The Worldcore):</p>
+      <ol>
+        <li><b>Lockdown</b> marks half the raid for 6 s. The next cast marks the other half.</li>
+        <li>The marks <b>explode</b>, damaging and knocking back everyone within 8 yd, so spread out.</li>
+        <li>At that moment the marked players are <b>linked by titan beams</b> and take damage every second.</li>
+        <li>A beam is <span class="red">red</span> while it crosses another beam it doesn't share a player with. The network has no time limit: it <b>dissipates the instant no beams cross</b>.</li>
+      </ol>
+      <p><b>Whirlwind dwarfs</b> (Settings, off at first): from the second Lockdown on, 12 s after each, four dwarfs show a line on the floor, spin along it and then stand in a ring of diamonds. Touching a spinning dwarf or a ring knocks you back a little and stuns you for 1.5 s.</p>
+      <p><b>Not known yet:</b> which players are beamed together. Logs only list who is linked. The beam pattern is a setting, so pick the one you see in your raid.</p>
+      <p><b>Your raid</b> (Settings): how well everyone else plays, from <b>Flawless</b> (they rearrange around wherever you stand) to <b>Terrible</b> (late, lost and sloppy: you find the spot that fixes it), or <b>Mixed</b>, a different raid every network. Results show your times with each kind of raid.</p>
+      <p><b>Controls</b> (WoW style, the default): W/S run and backpedal, A/D turn, Q/E strafe. Hold the right mouse button to steer with the mouse (A/D then strafe), hold the left button to look around, hold both to run forward. The wheel zooms out to 39 yd, as in the game. P pauses. Every key can be changed under Settings → Key bindings. Settings also has a simpler scheme that moves you relative to the camera.</p>
+      <p><b>Movement abilities</b> (Settings, off at first): <b>Sprint</b> (key 1) gives +70% speed for 6 s; <b>Blink</b> (key 2) jumps 20 yd the way you face. On touch screens they are round buttons on the right.</p>
+      <p><b>Touch screens</b>: put your left thumb down anywhere on the left half and slide it to move (relative to the camera). Drag on the right half to turn the camera, and pinch with two fingers to zoom.</p>
+      <div><button type="button" data-dismiss>Got it</button></div>
+    </dialog>
+
+    <dialog id="keys-dialog" aria-labelledby="keys-title">
+      <h2 id="keys-title">Key bindings</h2>
+      <p class="small">Click a key, then press the new one. Esc cancels, Backspace clears. A key does one thing: binding it here takes it off anything else.</p>
+      <table class="keys"><tbody id="keys-rows"></tbody></table>
+      <p id="keys-note" class="keys-note" role="status"></p>
+      <div class="row"><button type="button" id="keys-reset">Default keys</button><button type="button" data-dismiss class="primary">Done</button></div>
+    </dialog>
+
+    <script type="module" src="/src/raid/main.ts"></script>
+  </body>
+</html>
